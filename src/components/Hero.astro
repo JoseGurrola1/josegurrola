@@ -6,7 +6,10 @@ import { site } from "../data/site.js";
   <div class="container inner">
     <h1>{site.name}<span class="dot">.</span></h1>
     <p class="tagline">{site.tagline}</p>
-    <a class="btn" href="#projects">View projects <span aria-hidden="true">↓</span></a>
+    <div class="actions">
+      <a class="btn" href="#projects">View projects <span aria-hidden="true">↓</span></a>
+      <a class="btn btn-ghost" href={site.resume} target="_blank" rel="noopener">Résumé</a>
+    </div>
   </div>
 </section>
 
@@ -28,5 +31,11 @@ import { site } from "../data/site.js";
     color: #d4d4d4;
     margin: 1rem 0 2.75rem;
     font-weight: 400;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
   }
 </style>

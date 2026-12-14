@@ -3,11 +3,9 @@ export const site = {
   name: "Jose Gurrola",
   // One line: what you are + what you build
   tagline: "I build full-stack web apps and data tools.",
-  // TODO: replace with your real email
-  email: "you@example.com",
+  email: "jg771244@gmail.com",
   github: "https://github.com/JoseGurrola1",
-  // TODO: replace with your LinkedIn URL
-  linkedin: "https://www.linkedin.com/in/your-profile",
+  linkedin: "https://www.linkedin.com/in/joseagurrola/",
   // Put your resume PDF in the /public folder with this exact name
   resume: "/resume.pdf",
 };
