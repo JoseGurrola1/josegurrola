@@ -1,5 +1,5 @@
 ---
-// Floating pill nav. The red pill moves to whichever section is on screen.
+// Floating pill nav. One red indicator pill slides to whichever link is active.
 const links = [
   { href: "#home", label: "Home" },
   { href: "#about", label: "About" },
@@ -10,9 +10,10 @@ const links = [
 
 <nav class="nav" aria-label="Main">
   <ul>
+    <li class="indicator" aria-hidden="true"></li>
     {links.map((l, i) => (
       <li>
-        <a href={l.href} class:list={{ active: i === 0 }}>{l.label}</a>
+        <a href={l.href} aria-current={i === 0 ? "true" : undefined}>{l.label}</a>
       </li>
     ))}
   </ul>
@@ -25,8 +26,11 @@ const links = [
     left: 50%;
     transform: translateX(-50%);
     z-index: 50;
+    --ease: cubic-bezier(0.65, 0, 0.35, 1);
+    --dur: 0.45s;
   }
   ul {
+    position: relative;
     display: flex;
     gap: 0.25rem;
     list-style: none;
@@ -37,7 +41,34 @@ const links = [
     background: rgba(10, 10, 10, 0.7);
     backdrop-filter: blur(14px);
   }
+  /* The single sliding pill. JS sets its translateX and width. */
+  .indicator {
+    position: absolute;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    left: 0;
+    width: 0;
+    z-index: 0;
+    pointer-events: none;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 31, 61, 0.55);
+    background: linear-gradient(180deg, rgba(255, 31, 61, 0.22), rgba(120, 0, 15, 0.25));
+    box-shadow: 0 0 18px rgba(255, 31, 61, 0.25);
+    opacity: 0; /* hidden until JS has measured and placed it */
+    will-change: transform, width;
+    transition:
+      transform var(--dur) var(--ease),
+      width var(--dur) var(--ease);
+  }
+  .indicator.ready {
+    opacity: 1;
+  }
+  .indicator.instant {
+    transition: none;
+  }
   a {
+    position: relative;
+    z-index: 1;
     display: block;
     padding: 0.55rem 1.3rem;
     border-radius: 999px;
@@ -46,16 +77,11 @@ const links = [
     text-decoration: none;
     font-size: 0.95rem;
     font-weight: 500;
-    transition: color 0.25s, background 0.25s, border-color 0.25s;
+    transition: color var(--dur) var(--ease);
   }
-  a:hover {
+  a:hover,
+  a[aria-current="true"] {
     color: var(--accent);
-  }
-  a.active {
-    color: var(--accent);
-    background: linear-gradient(180deg, rgba(255, 31, 61, 0.22), rgba(120, 0, 15, 0.25));
-    border-color: rgba(255, 31, 61, 0.55);
-    box-shadow: 0 0 18px rgba(255, 31, 61, 0.25);
   }
   @media (max-width: 480px) {
     a {
@@ -66,18 +92,86 @@ const links = [
 </style>
 
 <script>
-  // Highlight the nav link for the section currently in view
-  const links = document.querySelectorAll<HTMLAnchorElement>(".nav a");
-  const sections = [...links]
+  const list = document.querySelector<HTMLUListElement>(".nav ul")!;
+  const indicator = list.querySelector<HTMLElement>(".indicator")!;
+  const links = [...list.querySelectorAll<HTMLAnchorElement>("a")];
+  const sections = links
     .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href")!))
     .filter((s): s is HTMLElement => !!s);
 
-  const setActive = (id: string) =>
-    links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
+  let current =
+    links.find((a) => a.getAttribute("href") === location.hash) ?? links[0];
 
+  // Move the pill onto `link`. With animate=false it jumps there with no transition.
+  const place = (link: HTMLAnchorElement, animate: boolean) => {
+    const listBox = list.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    // The pill is positioned from the list's padding box, so drop its border.
+    const x = linkBox.left - listBox.left - list.clientLeft;
+
+    if (!animate) indicator.classList.add("instant");
+    indicator.style.transform = `translateX(${x}px)`;
+    indicator.style.width = `${linkBox.width}px`;
+    if (!animate) {
+      void indicator.offsetWidth; // commit the new position before transitions come back
+      indicator.classList.remove("instant");
+    }
+    indicator.classList.add("ready");
+  };
+
+  const setActive = (link: HTMLAnchorElement, animate: boolean) => {
+    if (link !== current) {
+      current.removeAttribute("aria-current");
+      current = link;
+    }
+    link.setAttribute("aria-current", "true");
+    place(link, animate);
+  };
+
+  // First paint: no animation. Fonts change link widths, so measure again once loaded.
+  setActive(current, false);
+  document.fonts?.ready.then(() => place(current, false));
+
+  // Resizing (including crossing the 480px breakpoint) re-measures without animating.
+  let resizeFrame = 0;
+  window.addEventListener("resize", () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => place(current, false));
+  });
+
+  // While a click-triggered smooth scroll runs, ignore the observer so the pill
+  // doesn't stop at every section it passes.
+  let locked = false;
+  let unlockTimer = 0;
+  const unlock = () => {
+    locked = false;
+    clearTimeout(unlockTimer);
+    window.removeEventListener("scrollend", unlock);
+  };
+
+  links.forEach((link) =>
+    link.addEventListener("click", () => {
+      unlock(); // clear any earlier lock before setting a new one
+      locked = true;
+      window.addEventListener("scrollend", unlock, { once: true });
+      unlockTimer = window.setTimeout(unlock, 1200); // fallback: no scrollend support or no scroll
+      setActive(link, true);
+    })
+  );
+
+  // Normal scrolling: highlight the section in the middle of the screen.
+  // The observer's first callback reports the initial state, so it places instantly.
+  let observerReady = false;
   const observer = new IntersectionObserver(
     (entries) => {
-      entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+      const animate = observerReady;
+      observerReady = true;
+      if (locked) return;
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        const link = links.find((a) => a.getAttribute("href") === `#${e.target.id}`);
+        if (link) setActive(link, animate);
+      }
     },
     { rootMargin: "-45% 0px -50% 0px" }
   );
