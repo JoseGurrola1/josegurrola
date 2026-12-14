@@ -1,0 +1,85 @@
+---
+// Floating pill nav. The red pill moves to whichever section is on screen.
+const links = [
+  { href: "#home", label: "Home" },
+  { href: "#about", label: "About" },
+  { href: "#projects", label: "Projects" },
+  { href: "#contact", label: "Contact" },
+];
+---
+
+<nav class="nav" aria-label="Main">
+  <ul>
+    {links.map((l, i) => (
+      <li>
+        <a href={l.href} class:list={{ active: i === 0 }}>{l.label}</a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    top: 1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 50;
+  }
+  ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.3rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(10, 10, 10, 0.7);
+    backdrop-filter: blur(14px);
+  }
+  a {
+    display: block;
+    padding: 0.55rem 1.3rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: color 0.25s, background 0.25s, border-color 0.25s;
+  }
+  a:hover {
+    color: var(--accent);
+  }
+  a.active {
+    color: var(--accent);
+    background: linear-gradient(180deg, rgba(255, 31, 61, 0.22), rgba(120, 0, 15, 0.25));
+    border-color: rgba(255, 31, 61, 0.55);
+    box-shadow: 0 0 18px rgba(255, 31, 61, 0.25);
+  }
+  @media (max-width: 480px) {
+    a {
+      padding: 0.5rem 0.85rem;
+      font-size: 0.85rem;
+    }
+  }
+</style>
+
+<script>
+  // Highlight the nav link for the section currently in view
+  const links = document.querySelectorAll<HTMLAnchorElement>(".nav a");
+  const sections = [...links]
+    .map((a) => document.querySelector<HTMLElement>(a.getAttribute("href")!))
+    .filter((s): s is HTMLElement => !!s);
+
+  const setActive = (id: string) =>
+    links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === `#${id}`));
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((e) => e.isIntersecting && setActive(e.target.id));
+    },
+    { rootMargin: "-45% 0px -50% 0px" }
+  );
+  sections.forEach((s) => observer.observe(s));
+</script>

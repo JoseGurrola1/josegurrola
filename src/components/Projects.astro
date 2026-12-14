@@ -1,0 +1,188 @@
+---
+// "Selected work": project list on the left, big preview on the right.
+// Click a project name to switch the preview. Data comes from src/data/projects.js
+import { projects } from "../data/projects.js";
+---
+
+<section id="projects">
+  <div class="container layout">
+    <div class="list">
+      <p class="eyebrow">Selected work</p>
+      {projects.map((p, i) => (
+        <article class:list={["item", { active: i === 0 }]} data-index={i}>
+          <h3>
+            <button type="button" aria-controls="project-preview" aria-expanded={i === 0 ? "true" : "false"}>
+              {p.title}
+            </button>
+            {(p.live || p.code) && (
+              <a class="arrow" href={p.live || p.code} target="_blank" rel="noopener" aria-label={`Open ${p.title}`}>↗</a>
+            )}
+          </h3>
+          <div class="details">
+            <p class="summary">{p.summary}</p>
+            <p class="tech">{p.tech.join("  /  ")}</p>
+            <p class="role"><span>{p.label}.</span> {p.contribution}</p>
+            <div class="links">
+              {p.live && <a href={p.live} target="_blank" rel="noopener">Live demo ↗</a>}
+              {p.code && <a href={p.code} target="_blank" rel="noopener">Code ↗</a>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="preview" id="project-preview">
+      {projects.map((p, i) => (
+        <figure class:list={["shot", { active: i === 0 }]} data-index={i}>
+          <img src={p.image} alt={`Screenshot of ${p.title}`} loading={i === 0 ? "eager" : "lazy"} />
+        </figure>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .item {
+    margin-bottom: 1.25rem;
+  }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  button {
+    all: unset;
+    cursor: pointer;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3vw, 2.1rem);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--dim);
+    transition: color 0.25s;
+  }
+  button:hover {
+    color: #c4c4c4;
+  }
+  .active button {
+    color: var(--text);
+  }
+  .arrow {
+    color: var(--accent);
+    font-size: 1.5rem;
+    text-decoration: none;
+    display: none;
+  }
+  .active .arrow {
+    display: inline;
+  }
+  /* Only the active project shows its details */
+  .item:not(.active) .details {
+    display: none;
+  }
+  .active .details {
+    animation: reveal 0.35s ease;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .summary {
+    margin: 0.35rem 0 0.25rem;
+    font-size: 1.1rem;
+    color: #e5e5e5;
+  }
+  .tech {
+    margin: 0 0 0.75rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    white-space: pre;
+  }
+  .role {
+    margin: 0 0 0.75rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    max-width: 26rem;
+  }
+  .role span {
+    color: #d4d4d4;
+  }
+  .links {
+    display: flex;
+    gap: 1.25rem;
+  }
+  .links a {
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.92rem;
+    text-decoration: none;
+  }
+  .links a:hover {
+    color: var(--accent);
+  }
+
+  .preview {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: #0a0a0a;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 31, 61, 0.12);
+  }
+  .shot {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transform: scale(1.02);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .shot.active {
+    opacity: 1;
+    transform: none;
+  }
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 900px) {
+    .layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+    .preview {
+      order: -1;
+    }
+  }
+</style>
+
+<script>
+  // Clicking a project name makes it active and swaps the preview image
+  const items = document.querySelectorAll<HTMLElement>("#projects .item");
+  const shots = document.querySelectorAll<HTMLElement>("#projects .shot");
+
+  items.forEach((item) => {
+    item.querySelector("button")?.addEventListener("click", () => {
+      const index = item.dataset.index;
+      items.forEach((el) => {
+        const on = el.dataset.index === index;
+        el.classList.toggle("active", on);
+        el.querySelector("button")?.setAttribute("aria-expanded", String(on));
+      });
+      shots.forEach((el) => el.classList.toggle("active", el.dataset.index === index));
+    });
+  });
+</script>

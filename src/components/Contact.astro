@@ -1,0 +1,70 @@
+---
+import { site } from "../data/site.js";
+const year = new Date().getFullYear();
+---
+
+<section id="contact">
+  <div class="container inner">
+    <p class="eyebrow">Contact</p>
+    <h2 class="title">Let's work together<span class="dot">.</span></h2>
+    <p class="sub">I'm looking for internship opportunities. The fastest way to reach me is email.</p>
+    <div class="actions">
+      <a class="btn" href={`mailto:${site.email}`}>Email me <span aria-hidden="true">→</span></a>
+      <a class="btn btn-ghost" href={site.resume} target="_blank" rel="noopener">Résumé</a>
+    </div>
+    <div class="socials">
+      <a href={site.github} target="_blank" rel="noopener">GitHub</a>
+      <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+  <footer>© {year} {site.name}</footer>
+</section>
+
+<style>
+  .inner {
+    text-align: center;
+  }
+  .title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(2.5rem, 7vw, 5rem);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0;
+  }
+  .sub {
+    color: #d4d4d4;
+    font-size: 1.15rem;
+    margin: 1.25rem auto 2.5rem;
+    max-width: 30rem;
+  }
+  .actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .socials {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-top: 2.5rem;
+  }
+  .socials a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .socials a:hover {
+    color: var(--accent);
+  }
+  footer {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 0;
+    right: 0;
+    text-align: center;
+    color: var(--dim);
+    font-size: 0.85rem;
+  }
+</style>

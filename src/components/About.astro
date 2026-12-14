@@ -1,0 +1,73 @@
+---
+import { about, skills } from "../data/site.js";
+---
+
+<section id="about">
+  <div class="container grid">
+    <div>
+      <p class="eyebrow">About me</p>
+      <h2 class="section-title">A bit about me<span class="dot">.</span></h2>
+      {about.map((para) => <p class="para">{para}</p>)}
+    </div>
+
+    <div class="skills">
+      {Object.entries(skills).map(([group, items]) => (
+        <div class="group">
+          <h3>{group}</h3>
+          <ul>
+            {items.map((s) => <li>{s}</li>)}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .para {
+    color: #d4d4d4;
+    font-size: 1.15rem;
+    margin: 0 0 1rem;
+    max-width: 36rem;
+  }
+  .skills {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+  }
+  h3 {
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 0.75rem;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 0.4rem 0.95rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 0.92rem;
+  }
+  @media (max-width: 800px) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

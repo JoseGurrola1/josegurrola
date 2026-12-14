@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000">
+  <defs>
+    <radialGradient id="g" cx="85%" cy="100%" r="80%">
+      <stop offset="0" stop-color="#ff1f3d" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#5a0010" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#0a0a0a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="1000" fill="#0a0a0a"/>
+  <rect width="1600" height="1000" fill="url(#g)"/>
+  <text x="800" y="480" text-anchor="middle" font-family="Montserrat, system-ui, sans-serif" font-size="96" font-weight="800" fill="#fff">Where To?</text>
+  <text x="800" y="570" text-anchor="middle" font-family="system-ui, sans-serif" font-size="34" fill="#a3a3a3">Add a screenshot: public/images/placeholder-whereto.svg</text>
+</svg>

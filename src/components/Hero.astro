@@ -1,0 +1,32 @@
+---
+import { site } from "../data/site.js";
+---
+
+<section id="home" class="hero">
+  <div class="container inner">
+    <h1>{site.name}<span class="dot">.</span></h1>
+    <p class="tagline">{site.tagline}</p>
+    <a class="btn" href="#projects">View projects <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<style>
+  .inner {
+    text-align: center;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(3rem, 10vw, 7rem);
+    letter-spacing: -0.045em;
+    line-height: 1;
+    margin: 0;
+    text-shadow: 0 0 40px rgba(255, 255, 255, 0.12);
+  }
+  .tagline {
+    font-size: clamp(1.25rem, 3vw, 2rem);
+    color: #d4d4d4;
+    margin: 1rem 0 2.75rem;
+    font-weight: 400;
+  }
+</style>
