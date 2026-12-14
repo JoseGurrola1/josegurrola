@@ -16,7 +16,7 @@ export const site = {
 // hobbies = small text at the end (the word "Letterboxd" becomes a link to site.letterboxd).
 export const about = {
   lead: "I'm a Computer Science student at UT Austin, minoring in Statistics & Data Science.",
-  body: "I enjoy building things end to end, from system calls in an x86 kernel to full-stack apps on AWS. Right now I co-lead the effort to improve ATX Food Hub's map experience, and I'm looking for a software engineering internship.",
+  body: "I enjoy building things end to end, from low-level operating system development to full-stack applications deployed on AWS. Currently, I co-lead efforts to improve ATX Food Hub's map experience, and I'm seeking a software engineering internship.",
   hobbies: "Outside of coding, I enjoy watching movies and TV shows (and keeping track of them on Letterboxd), reading manga and occasionally diving into a good book, and playing 8-ball pool.",
 };
 
@@ -44,7 +44,7 @@ export const skills = {
     { name: "PostgreSQL", icon: "postgresql" },
     { name: "AWS", icon: "aws" },
     { name: "Linux", icon: "linux" },
-    { name: "Git", icon: "git" },
     { name: "pytest", icon: "pytest" },
+    { name: "JUnit", icon: "junit" },
   ],
 };

@@ -1,53 +1,182 @@
 ---
-// "Selected work": project list on the left, big preview on the right.
-// Click a project name to switch the preview. Data comes from src/data/projects.js
+// "Selected work": project list on the left, screenshot carousel on the right.
+// Click a project name to switch. All content comes from src/data/projects.js.
 import { projects } from "../data/projects.js";
+
+// Turn each project's screenshots (or its single `image`) into carousel slides.
+const withSlides = projects.map((p) => {
+  const slides =
+    p.screenshots && p.screenshots.length
+      ? p.screenshots
+      : p.image
+        ? [{ src: p.image, width: 1600, height: 1000, caption: "", alt: `Screenshot of ${p.title}` }]
+        : [];
+  // The frame uses the tallest screenshot's shape, so every slide fits without cropping.
+  const ratio = slides.length ? Math.min(...slides.map((s) => s.width / s.height)) : 16 / 10;
+  return { ...p, slides, ratio };
+});
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// Thin inline icons
+const icons = {
+  out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',
+  next: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  chevron: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
+  close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
 ---
 
 <section id="projects">
   <div class="container layout">
+    <!-- Left: project list. Only the selected project shows its details. -->
     <div class="list">
       <p class="eyebrow">Selected work</p>
-      {projects.map((p, i) => (
+      {withSlides.map((p, i) => (
         <article class:list={["item", { active: i === 0 }]} data-index={i}>
           <h3>
-            <button type="button" aria-controls="project-preview" aria-expanded={i === 0 ? "true" : "false"}>
+            <button class="name" type="button" aria-controls="project-preview" aria-expanded={i === 0 ? "true" : "false"}>
               {p.title}
             </button>
             {(p.live || p.code) && (
-              <a class="arrow" href={p.live || p.code} target="_blank" rel="noopener" aria-label={`Open ${p.title}`}>↗</a>
+              <a class="out" href={p.live || p.code} target="_blank" rel="noopener" aria-label={`Open ${p.title} in a new tab`} set:html={icons.out} />
             )}
           </h3>
-          <div class="details">
-            <p class="summary">{p.summary}</p>
-            <p class="tech">{p.tech.join("  /  ")}</p>
-            <p class="role"><span>{p.label}.</span> {p.contribution}</p>
-            <div class="links">
-              {p.live && <a href={p.live} target="_blank" rel="noopener">Live demo ↗</a>}
-              {p.code && <a href={p.code} target="_blank" rel="noopener">Code ↗</a>}
+
+          <div class="details" inert={i !== 0}>
+            <div class="clip">
+              <p class="summary">{p.summary}</p>
+              <p class="tech">{p.tech.join("  /  ")}</p>
+              <p class="role"><span>{p.label}.</span> {p.contribution}</p>
+
+              {(p.contributions || p.code) && (
+                <div class="links">
+                  {p.contributions && (
+                    <button class="more" type="button" aria-expanded="false" aria-controls={`contrib-${i}`}>
+                      <span class="more-label">View contributions</span>
+                      <span class="chev" set:html={icons.chevron} />
+                    </button>
+                  )}
+                  {p.code && <a href={p.code} target="_blank" rel="noopener">Code ↗</a>}
+                </div>
+              )}
+
+              {p.contributions && (
+                <div class="contrib" id={`contrib-${i}`} inert>
+                  <div class="clip">
+                    <div class="groups">
+                      {p.contributions.map((g) => (
+                        <div class="group">
+                          <h4>{g.heading}</h4>
+                          <ul>
+                            {g.items.map((t) => <li>{t}</li>)}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    {p.stats && (
+                      <div class="stats-block">
+                        {p.statsHeading && <h4>{p.statsHeading}</h4>}
+                        <dl class="stats">
+                          {p.stats.map((s) => (
+                            <div>
+                              <dt>{s.label}</dt>
+                              <dd>{s.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </article>
       ))}
     </div>
 
+    <!-- Right: one carousel per project, stacked; only the selected one is visible. -->
     <div class="preview" id="project-preview">
-      {projects.map((p, i) => (
-        <figure class:list={["shot", { active: i === 0 }]} data-index={i}>
-          <img src={p.image} alt={`Screenshot of ${p.title}`} loading={i === 0 ? "eager" : "lazy"} />
-        </figure>
+      {withSlides.map((p, i) => (
+        <div
+          class:list={["carousel", { active: i === 0 }]}
+          data-index={i}
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={`${p.title} screenshots`}
+          inert={i !== 0}
+        >
+          <div class="frame" style={`aspect-ratio: ${p.ratio}`}>
+            <button class="open" type="button" aria-label={`View full screen: ${p.slides[0]?.alt ?? p.title}`}>
+              {p.slides.map((s, j) => (
+                <img
+                  class:list={["slide", { active: j === 0 }]}
+                  data-src={s.src}
+                  src={i === 0 && j === 0 ? s.src : undefined}
+                  data-caption={s.caption}
+                  alt={s.alt}
+                  width={s.width}
+                  height={s.height}
+                  loading={i === 0 && j === 0 ? "lazy" : undefined}
+                  decoding="async"
+                  draggable="false"
+                />
+              ))}
+            </button>
+          </div>
+
+          {p.slides.length > 1 && (
+            <div class="controls">
+              <span class="counter" aria-hidden="true"><span class="cur">01</span> / {pad(p.slides.length)}</span>
+              <p class="caption" aria-live="polite">{p.slides[0].caption}</p>
+              <div class="arrows">
+                <button class="prev" type="button" aria-label="Previous screenshot" set:html={icons.prev} />
+                <button class="next" type="button" aria-label="Next screenshot" set:html={icons.next} />
+              </div>
+            </div>
+          )}
+        </div>
       ))}
     </div>
   </div>
+
+  <!-- Fullscreen viewer, shared by every project -->
+  <dialog class="lightbox" aria-label="Screenshot viewer">
+    <button class="lb-close" type="button" aria-label="Close viewer" set:html={icons.close} />
+    <figure class="lb-figure">
+      <img class="lb-img" alt="" />
+    </figure>
+    <div class="lb-controls">
+      <span class="lb-counter"></span>
+      <p class="lb-caption" aria-live="polite"></p>
+      <div class="arrows">
+        <button class="lb-prev" type="button" aria-label="Previous screenshot" set:html={icons.prev} />
+        <button class="lb-next" type="button" aria-label="Next screenshot" set:html={icons.next} />
+      </div>
+    </div>
+  </dialog>
 </section>
 
 <style>
-  .layout {
-    display: grid;
-    grid-template-columns: minmax(260px, 0.8fr) 1.6fr;
-    gap: 4rem;
-    align-items: center;
+  /* This section starts at the top (instead of centered) so expanding a project
+     only grows downward and nothing jumps. */
+  #projects {
+    align-items: flex-start;
+    padding-top: clamp(7rem, 15vh, 9.5rem);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
+
+  .layout {
+    width: min(1440px, 100% - 6rem);
+    display: grid;
+    grid-template-columns: minmax(300px, 35fr) 65fr;
+    gap: clamp(2.5rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  /* ---------- Left column ---------- */
   .item {
     margin-bottom: 1.25rem;
   }
@@ -57,7 +186,7 @@ import { projects } from "../data/projects.js";
     gap: 0.75rem;
     margin: 0;
   }
-  button {
+  .name {
     all: unset;
     cursor: pointer;
     font-family: var(--display);
@@ -66,59 +195,89 @@ import { projects } from "../data/projects.js";
     letter-spacing: -0.02em;
     line-height: 1.2;
     color: var(--dim);
-    transition: color 0.25s;
+    transition: color 0.3s;
   }
-  button:hover {
+  .name:hover {
     color: #c4c4c4;
   }
-  .active button {
+  .name:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+  .active .name {
     color: var(--text);
   }
-  .arrow {
+
+  /* Red diagonal arrow next to the selected project's name */
+  .out {
+    display: inline-flex;
+    width: 22px;
+    height: 22px;
     color: var(--accent);
-    font-size: 1.5rem;
-    text-decoration: none;
-    display: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: transform 0.25s var(--ease), opacity 0.3s, visibility 0s 0.3s, filter 0.2s;
   }
-  .active .arrow {
-    display: inline;
+  .active .out {
+    opacity: 1;
+    visibility: visible;
+    transition: transform 0.25s var(--ease), opacity 0.3s 0.1s, visibility 0s, filter 0.2s;
   }
-  /* Only the active project shows its details */
-  .item:not(.active) .details {
-    display: none;
+  .out:hover {
+    transform: translate(3px, -3px);
+    filter: brightness(1.25);
   }
-  .active .details {
-    animation: reveal 0.35s ease;
+
+  /* Smooth expand/collapse: animate the row height from 0 to its natural size */
+  .details,
+  .contrib {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 0.5s var(--ease), opacity 0.25s;
   }
-  @keyframes reveal {
-    from {
-      opacity: 0;
-      transform: translateY(-6px);
-    }
+  .active .details,
+  .contrib.is-open {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows 0.5s var(--ease), opacity 0.4s 0.12s;
   }
+  .clip {
+    overflow: hidden;
+    min-height: 0;
+  }
+
   .summary {
-    margin: 0.35rem 0 0.25rem;
-    font-size: 1.1rem;
-    color: #e5e5e5;
+    margin: 0.5rem 0 0.4rem;
+    font-size: 1.05rem;
+    line-height: 1.55;
+    color: #d4d4d4;
+    max-width: 30rem;
   }
   .tech {
-    margin: 0 0 0.75rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-    white-space: pre;
+    margin: 0 0 0.9rem;
+    font-size: 0.82rem;
+    color: var(--dim);
+    white-space: pre-wrap;
+    letter-spacing: 0.02em;
   }
   .role {
-    margin: 0 0 0.75rem;
+    margin: 0 0 0.9rem;
     font-size: 0.92rem;
+    line-height: 1.6;
     color: var(--muted);
-    max-width: 26rem;
+    max-width: 30rem;
   }
   .role span {
     color: #d4d4d4;
   }
+
   .links {
     display: flex;
+    align-items: center;
     gap: 1.25rem;
+    margin-bottom: 0.25rem;
   }
   .links a {
     color: var(--text);
@@ -129,60 +288,606 @@ import { projects } from "../data/projects.js";
   .links a:hover {
     color: var(--accent);
   }
-
-  .preview {
-    position: relative;
-    aspect-ratio: 16 / 10;
-    border-radius: 18px;
-    overflow: hidden;
-    border: 1px solid var(--border);
-    background: #0a0a0a;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 31, 61, 0.12);
+  .more {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-color: rgba(255, 255, 255, 0.18);
+    text-underline-offset: 4px;
+    transition: color 0.2s, text-decoration-color 0.2s;
   }
-  .shot {
+  .more:hover {
+    color: var(--text);
+    text-decoration-color: var(--accent);
+  }
+  .more:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  .chev {
+    display: inline-flex;
+    width: 15px;
+    height: 15px;
+    transition: transform 0.3s var(--ease);
+  }
+  .more[aria-expanded="true"] .chev {
+    transform: rotate(180deg);
+  }
+
+  /* Contributions panel */
+  .groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1.1rem 1.75rem;
+    padding-top: 1.25rem;
+  }
+  h4 {
+    margin: 0 0 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .group ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .group li {
+    position: relative;
+    padding-left: 0.85rem;
+    font-size: 0.84rem;
+    line-height: 1.5;
+    color: #bdbdbd;
+    margin-bottom: 0.2rem;
+  }
+  .group li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255, 31, 61, 0.7);
+  }
+  .stats-block {
+    margin-top: 1.25rem;
+    padding-bottom: 0.25rem;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 0.3rem 0 0;
+  }
+  .stats div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .stats dd {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .stats dt {
+    font-size: 0.78rem;
+    color: var(--dim);
+  }
+
+  /* ---------- Right column: carousel ---------- */
+  .preview {
+    display: grid;
+    position: sticky;
+    top: 7rem;
+  }
+  .carousel {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s var(--ease), visibility 0s 0.4s;
+  }
+  .carousel.active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 0.45s var(--ease) 0.08s, visibility 0s;
+  }
+
+  .frame {
+    position: relative;
+    width: 100%;
+    isolation: isolate;
+    transition: transform 0.4s var(--ease);
+    touch-action: pan-y;
+  }
+  .frame:hover {
+    transform: translateY(-3px);
+  }
+  /* Soft red ambient glow behind the screenshot */
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 15% 6% -8%;
+    z-index: -1;
+    background: radial-gradient(ellipse at center, rgba(255, 31, 61, 0.22), transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+  .open {
+    all: unset;
     position: absolute;
     inset: 0;
-    margin: 0;
-    opacity: 0;
-    transform: scale(1.02);
-    transition: opacity 0.4s ease, transform 0.4s ease;
+    cursor: zoom-in;
+    border-radius: 16px;
   }
-  .shot.active {
+  .open:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 6px;
+  }
+
+  /* Each slide keeps its own shape: centered, never stretched or cropped */
+  .slide {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: 16px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.55),
+      0 2px 10px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transform: translateX(var(--x, 0px)) scale(0.98);
+    transition:
+      opacity 0.4s var(--ease),
+      transform 0.4s var(--ease);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .slide.active {
     opacity: 1;
     transform: none;
   }
-  .shot img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
+  .slide.no-anim {
+    transition: none;
   }
 
+  .controls {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr 4.5rem;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.4rem;
+  }
+  .counter,
+  .lb-counter {
+    font-size: 0.8rem;
+    letter-spacing: 0.12em;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .counter .cur {
+    color: var(--muted);
+  }
+  .caption,
+  .lb-caption {
+    margin: 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #bdbdbd;
+  }
+  .arrows {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.25rem;
+  }
+  .arrows button,
+  .lb-close {
+    all: unset;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: color 0.2s, background 0.2s;
+  }
+  .arrows button:hover,
+  .lb-close:hover {
+    color: var(--accent);
+    background: rgba(255, 31, 61, 0.06);
+  }
+  .arrows button:focus-visible,
+  .lb-close:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :global(#projects .out svg),
+  :global(#projects .chev svg),
+  :global(#projects .arrows svg),
+  :global(#projects .lb-close svg) {
+    width: 100%;
+    height: 100%;
+  }
+  :global(#projects .arrows svg) {
+    width: 20px;
+    height: 20px;
+  }
+  :global(#projects .lb-close svg) {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* ---------- Fullscreen viewer ---------- */
+  .lightbox {
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(1rem, 4vw, 3rem);
+    border: none;
+    background: transparent;
+    color: var(--text);
+    overflow: hidden;
+  }
+  .lightbox[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.25rem;
+  }
+  .lightbox::backdrop {
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .lb-close {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    width: 44px;
+    height: 44px;
+  }
+  .lb-figure {
+    margin: 0;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: pan-y;
+  }
+  .lb-img {
+    max-width: min(100%, 1800px);
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 14px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    user-select: none;
+  }
+  .lb-controls {
+    display: grid;
+    grid-template-columns: 5rem 1fr 5rem;
+    align-items: center;
+    gap: 1rem;
+    width: min(100%, 1100px);
+  }
+  :global(html.lb-open) {
+    overflow: hidden;
+  }
+
+  /* ---------- Tablet and mobile ---------- */
   @media (max-width: 900px) {
+    #projects {
+      padding-top: 6.5rem;
+    }
     .layout {
-      grid-template-columns: 1fr;
+      width: min(1100px, 100% - 3rem);
+      grid-template-columns: minmax(0, 1fr);
       gap: 2rem;
     }
     .preview {
-      order: -1;
+      position: static;
+    }
+    .groups {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .controls,
+    .lb-controls {
+      grid-template-columns: auto 1fr auto;
+      gap: 0.5rem;
+    }
+    .caption,
+    .lb-caption {
+      font-size: 0.82rem;
+    }
+    .arrows button {
+      width: 44px;
+      height: 44px;
     }
   }
 </style>
 
 <script>
-  // Clicking a project name makes it active and swaps the preview image
-  const items = document.querySelectorAll<HTMLElement>("#projects .item");
-  const shots = document.querySelectorAll<HTMLElement>("#projects .shot");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const mod = (i: number, n: number) => ((i % n) + n) % n;
 
-  items.forEach((item) => {
-    item.querySelector("button")?.addEventListener("click", () => {
-      const index = item.dataset.index;
-      items.forEach((el) => {
-        const on = el.dataset.index === index;
-        el.classList.toggle("active", on);
-        el.querySelector("button")?.setAttribute("aria-expanded", String(on));
+  type Slide = HTMLImageElement;
+
+  // Load an image only when it's needed (current or next to current).
+  const load = (img: Slide | undefined) => {
+    if (img && !img.getAttribute("src") && img.dataset.src) img.src = img.dataset.src;
+  };
+
+  // Detect a horizontal swipe on `el` and call onSwipe(+1 | -1).
+  // Returns a function that tells whether the last pointer interaction was a swipe.
+  function onSwipe(el: HTMLElement, cb: (dir: number) => void) {
+    let x = 0;
+    let y = 0;
+    let swiped = false;
+    el.addEventListener("pointerdown", (e) => {
+      x = e.clientX;
+      y = e.clientY;
+      swiped = false;
+    });
+    el.addEventListener("pointerup", (e) => {
+      const dx = e.clientX - x;
+      const dy = e.clientY - y;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        swiped = true;
+        cb(dx < 0 ? 1 : -1);
+      }
+    });
+    return () => {
+      const s = swiped;
+      swiped = false;
+      return s;
+    };
+  }
+
+  // ---------- Carousel (one per project) ----------
+  class Carousel {
+    root: HTMLElement;
+    slides: Slide[];
+    index = 0;
+    counter: HTMLElement | null;
+    caption: HTMLElement | null;
+    openBtn: HTMLButtonElement;
+
+    constructor(root: HTMLElement) {
+      this.root = root;
+      this.slides = [...root.querySelectorAll<Slide>(".slide")];
+      this.counter = root.querySelector(".cur");
+      this.caption = root.querySelector(".caption");
+      this.openBtn = root.querySelector(".open")!;
+
+      root.querySelector(".prev")?.addEventListener("click", () => this.step(-1));
+      root.querySelector(".next")?.addEventListener("click", () => this.step(1));
+      root.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          this.step(-1);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          this.step(1);
+        }
       });
-      shots.forEach((el) => el.classList.toggle("active", el.dataset.index === index));
+      const wasSwipe = onSwipe(root.querySelector(".frame")!, (dir) => this.step(dir));
+      this.openBtn.addEventListener("click", () => {
+        if (wasSwipe()) return;
+        lightbox.open(this);
+      });
+    }
+
+    get count() {
+      return this.slides.length;
+    }
+
+    preload() {
+      load(this.slides[this.index]);
+      if (this.count > 1) {
+        load(this.slides[mod(this.index + 1, this.count)]);
+        load(this.slides[mod(this.index - 1, this.count)]);
+      }
+    }
+
+    step(dir: number) {
+      if (this.count > 1) this.go(this.index + dir, dir);
+    }
+
+    // Show slide `to`. dir = +1 (forward) or -1 (back) decides the slide direction.
+    go(to: number, dir = 1, animate = true) {
+      const next = mod(to, this.count);
+      const incoming = this.slides[next];
+      const outgoing = this.slides[this.index];
+      load(incoming);
+
+      if (incoming !== outgoing) {
+        if (animate && !reduceMotion.matches) {
+          // Start the new slide 12px to the side, then let it ease in
+          incoming.classList.add("no-anim");
+          incoming.style.setProperty("--x", `${dir * 12}px`);
+          void incoming.offsetWidth;
+          incoming.classList.remove("no-anim");
+          outgoing.style.setProperty("--x", `${-dir * 12}px`);
+        } else {
+          this.slides.forEach((s) => {
+            s.classList.add("no-anim");
+            s.style.setProperty("--x", "0px");
+          });
+        }
+        outgoing.classList.remove("active");
+        incoming.classList.add("active");
+        if (!animate || reduceMotion.matches) {
+          void incoming.offsetWidth;
+          this.slides.forEach((s) => s.classList.remove("no-anim"));
+        }
+      }
+
+      this.index = next;
+      if (this.counter) this.counter.textContent = pad(next + 1);
+      if (this.caption) this.caption.textContent = incoming.dataset.caption ?? "";
+      this.openBtn.setAttribute("aria-label", `View full screen: ${incoming.alt}`);
+      this.preload();
+    }
+
+    reset() {
+      this.go(0, 1, false);
+    }
+  }
+
+  // ---------- Fullscreen viewer ----------
+  const lightbox = (() => {
+    const dialog = document.querySelector<HTMLDialogElement>("#projects .lightbox")!;
+    const img = dialog.querySelector<HTMLImageElement>(".lb-img")!;
+    const counter = dialog.querySelector<HTMLElement>(".lb-counter")!;
+    const caption = dialog.querySelector<HTMLElement>(".lb-caption")!;
+    const prevBtn = dialog.querySelector<HTMLButtonElement>(".lb-prev")!;
+    const nextBtn = dialog.querySelector<HTMLButtonElement>(".lb-next")!;
+    let carousel: Carousel | null = null;
+    let index = 0;
+    let opener: HTMLElement | null = null;
+
+    const show = (i: number, dir = 0) => {
+      if (!carousel) return;
+      const n = carousel.count;
+      index = mod(i, n);
+      const slide = carousel.slides[index];
+      img.src = slide.dataset.src ?? slide.src;
+      img.alt = slide.alt;
+      counter.textContent = n > 1 ? `${pad(index + 1)} / ${pad(n)}` : "";
+      caption.textContent = slide.dataset.caption ?? "";
+      prevBtn.hidden = nextBtn.hidden = n < 2;
+      if (dir && !reduceMotion.matches) {
+        img.animate(
+          [
+            { opacity: 0, transform: `translateX(${dir * 12}px) scale(0.98)` },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: 400, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
+      // Preload neighbours so next/previous feel instant
+      if (n > 1) {
+        [index + 1, index - 1].forEach((j) => {
+          const s = carousel!.slides[mod(j, n)];
+          if (s.dataset.src) new Image().src = s.dataset.src;
+        });
+      }
+    };
+    const step = (dir: number) => {
+      if (carousel && carousel.count > 1) show(index + dir, dir);
+    };
+
+    prevBtn.addEventListener("click", () => step(-1));
+    nextBtn.addEventListener("click", () => step(1));
+    dialog.querySelector(".lb-close")!.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        step(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        step(1);
+      }
+    });
+    // Click anywhere outside the image and controls closes it
+    const wasSwipe = onSwipe(dialog.querySelector(".lb-figure")!, step);
+    dialog.addEventListener("click", (e) => {
+      if (wasSwipe()) return;
+      const t = e.target as HTMLElement;
+      if (t === dialog || t.classList.contains("lb-figure")) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      document.documentElement.classList.remove("lb-open");
+      // Keep the carousel on the screenshot you were last looking at
+      if (carousel && carousel.index !== index) carousel.go(index, 1, false);
+      opener?.focus();
+    });
+
+    return {
+      open(c: Carousel) {
+        carousel = c;
+        opener = c.openBtn;
+        show(c.index);
+        document.documentElement.classList.add("lb-open");
+        dialog.showModal();
+        dialog.querySelector<HTMLElement>(".lb-close")!.focus();
+      },
+    };
+  })();
+
+  // ---------- Project selection ----------
+  const items = [...document.querySelectorAll<HTMLElement>("#projects .item")];
+  const carousels = [...document.querySelectorAll<HTMLElement>("#projects .carousel")].map((el) => new Carousel(el));
+
+  // "View contributions" toggles
+  const setContrib = (btn: HTMLButtonElement, open: boolean) => {
+    const panel = document.getElementById(btn.getAttribute("aria-controls")!)!;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.querySelector(".more-label")!.textContent = open ? "Hide contributions" : "View contributions";
+    panel.classList.toggle("is-open", open);
+    panel.inert = !open;
+  };
+  document.querySelectorAll<HTMLButtonElement>("#projects .more").forEach((btn) =>
+    btn.addEventListener("click", () => setContrib(btn, btn.getAttribute("aria-expanded") !== "true"))
+  );
+
+  items.forEach((item, i) => {
+    item.querySelector<HTMLButtonElement>(".name")!.addEventListener("click", () => {
+      if (item.classList.contains("active")) return;
+      items.forEach((el, j) => {
+        const on = j === i;
+        el.classList.toggle("active", on);
+        el.querySelector(".name")!.setAttribute("aria-expanded", String(on));
+        el.querySelector<HTMLElement>(".details")!.inert = !on;
+        // Collapse an open contributions panel on the project being closed
+        const more = el.querySelector<HTMLButtonElement>(".more");
+        if (!on && more && more.getAttribute("aria-expanded") === "true") setContrib(more, false);
+      });
+      carousels.forEach((c, j) => {
+        const on = j === i;
+        if (on) c.reset(); // always start a newly selected project at its first screenshot
+        c.root.classList.toggle("active", on);
+        c.root.inert = !on;
+      });
     });
   });
+
+  // Start loading the first project's neighbouring screenshots once the section is close to view
+  const section = document.getElementById("projects")!;
+  new IntersectionObserver(
+    (entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        carousels.find((c) => c.root.classList.contains("active"))?.preload();
+        obs.disconnect();
+      }
+    },
+    { rootMargin: "600px 0px" }
+  ).observe(section);
 </script>
