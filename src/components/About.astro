@@ -92,17 +92,28 @@ const [hobbiesBefore, hobbiesAfter] = about.hobbies.split("Letterboxd");
     color: var(--muted);
     font-size: clamp(1.1rem, 1.8vw, 1.3rem);
     line-height: 1.55;
-    margin: 0 0 2rem;
+    margin: 0;
     max-width: 34rem;
   }
+  /* Personal note at the end: its own little block, not a footnote */
   .hobbies {
-    color: #8a8a8a;
-    font-size: 0.95rem;
-    line-height: 1.6;
-    margin: 0;
-    max-width: 32rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--border);
+    position: relative;
+    color: #a3a3a3;
+    font-size: 1.05rem;
+    line-height: 1.75;
+    margin: 3rem 0 0;
+    max-width: 34rem;
+    padding-top: 2.25rem;
+  }
+  /* Very faint divider that fades out to the right */
+  .hobbies::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), transparent);
   }
   .hobbies a {
     color: var(--text);
@@ -128,16 +139,19 @@ const [hobbiesBefore, hobbiesAfter] = about.hobbies.split("Letterboxd");
     color: var(--muted);
     margin: 0 0 1rem;
   }
+  /* 3 equal columns so every group lines up as neat rows */
   ul {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   li {
-    display: inline-flex;
+    display: flex;
+    min-width: 0;
+    white-space: nowrap;
     align-items: center;
     gap: 0.6rem;
     padding: 0.65rem 1.2rem 0.65rem 1rem;
@@ -165,6 +179,11 @@ const [hobbiesBefore, hobbiesAfter] = about.hobbies.split("Letterboxd");
     }
     .title {
       white-space: normal;
+    }
+  }
+  @media (max-width: 480px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

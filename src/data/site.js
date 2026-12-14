@@ -16,23 +16,28 @@ export const site = {
 // hobbies = small text at the end (the word "Letterboxd" becomes a link to site.letterboxd).
 export const about = {
   lead: "I'm a Computer Science student at UT Austin, minoring in Statistics & Data Science.",
-  body: "I enjoy building things end to end, from system calls in an x86 kernel to full-stack apps on AWS. Right now I co-lead map improvements for ATX Food Hub, and I'm looking for a software engineering internship.",
+  body: "I enjoy building things end to end, from system calls in an x86 kernel to full-stack apps on AWS. Right now I co-lead the effort to improve ATX Food Hub's map experience, and I'm looking for a software engineering internship.",
   hobbies: "Outside of coding, I enjoy watching movies and TV shows (and keeping track of them on Letterboxd), reading manga and occasionally diving into a good book, and playing 8-ball pool.",
 };
 
 // Skill pills. Each icon is an SVG in public/icons.
+// Keep each group at 6 so the 3-column grid stays even (3 + 3).
 export const skills = {
   Languages: [
     { name: "Python", icon: "python" },
     { name: "Java", icon: "java" },
     { name: "TypeScript", icon: "typescript" },
+    { name: "JavaScript", icon: "javascript" },
     { name: "C", icon: "c" },
+    { name: "SQL", icon: "sql" },
   ],
   "Frameworks & Libraries": [
     { name: "React", icon: "react" },
     { name: "Next.js", icon: "nextjs" },
     { name: "Spring Boot", icon: "spring" },
     { name: "FastAPI", icon: "fastapi" },
+    { name: "Flask", icon: "flask" },
+    { name: "GraphQL", icon: "graphql" },
   ],
   "Tools & Technologies": [
     { name: "Docker", icon: "docker" },
@@ -40,5 +45,6 @@ export const skills = {
     { name: "AWS", icon: "aws" },
     { name: "Linux", icon: "linux" },
     { name: "Git", icon: "git" },
+    { name: "pytest", icon: "pytest" },
   ],
 };
