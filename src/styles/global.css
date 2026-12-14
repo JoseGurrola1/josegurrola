@@ -37,7 +37,30 @@ body {
   margin-inline: auto;
 }
 
-/* Every section fills the screen and gets a red glow in the bottom-right corner */
+/* Background glows, pinned to the screen behind everything so they stay put while
+   you scroll (no hard edges between sections).
+   - body::before = main red glow, bottom-right
+   - body::after  = faint accent glow, top-left
+   Both layers are oversized (inset: -15%) so the blur doesn't fade at the screen edges. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  filter: blur(60px);
+}
+body::before {
+  background:
+    radial-gradient(ellipse 35% 32% at 88% 88%, rgba(255, 25, 55, 0.9) 0%, rgba(230, 0, 40, 0.5) 35%, transparent 100%),
+    radial-gradient(ellipse 65% 58% at 88% 88%, rgba(140, 0, 20, 0.55) 0%, rgba(60, 0, 10, 0.25) 50%, transparent 100%);
+}
+body::after {
+  background: radial-gradient(ellipse 35% 30% at 12% 12%, rgba(255, 31, 61, 0.16) 0%, rgba(120, 0, 15, 0.08) 45%, transparent 100%);
+}
+
+/* Every section fills the screen */
 section {
   position: relative;
   min-height: 100vh;
@@ -46,17 +69,6 @@ section {
   align-items: center;
   padding: 7rem 0 5rem;
   overflow: hidden;
-  isolation: isolate;
-}
-section::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 45% 40% at 100% 100%, rgba(255, 25, 55, 0.95) 0%, rgba(230, 0, 40, 0.55) 35%, transparent 100%),
-    radial-gradient(ellipse 85% 75% at 100% 100%, rgba(140, 0, 20, 0.55) 0%, rgba(60, 0, 10, 0.25) 50%, transparent 100%);
-  pointer-events: none;
 }
 
 .eyebrow {
