@@ -1,13 +1,25 @@
 ---
-import { about, skills } from "../data/site.js";
+import { site, about, skills } from "../data/site.js";
+
+// Turn the word "Letterboxd" in the hobbies line into a link to your profile.
+const [hobbiesBefore, hobbiesAfter] = about.hobbies.split("Letterboxd");
 ---
 
 <section id="about">
   <div class="container grid">
     <div>
-      <p class="eyebrow">About me</p>
-      <h2 class="section-title">A bit about me<span class="dot">.</span></h2>
-      {about.map((para) => <p class="para">{para}</p>)}
+      <p class="eyebrow label">About me</p>
+      <h2 class="title">A bit about <span class="accent">me.</span></h2>
+      <p class="lead">{about.lead}</p>
+      <p class="body">{about.body}</p>
+      <p class="hobbies">
+        {hobbiesBefore}
+        {hobbiesAfter !== undefined && (
+          <>
+            <a href={site.letterboxd} target="_blank" rel="noopener">Letterboxd</a>{hobbiesAfter}
+          </>
+        )}
+      </p>
     </div>
 
     <div class="skills">
@@ -15,7 +27,12 @@ import { about, skills } from "../data/site.js";
         <div class="group">
           <h3>{group}</h3>
           <ul>
-            {items.map((s) => <li>{s}</li>)}
+            {items.map((s) => (
+              <li>
+                <img src={`/icons/${s.icon}.svg`} alt="" width="22" height="22" loading="lazy" />
+                {s.name}
+              </li>
+            ))}
           </ul>
         </div>
       ))}
@@ -24,50 +41,130 @@ import { about, skills } from "../data/site.js";
 </section>
 
 <style>
+  /* This section is wider than the rest of the site so the title and pills have room */
   .grid {
+    width: min(1440px, 100% - 6rem);
     display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    gap: 4rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
     align-items: center;
   }
-  .para {
-    color: #d4d4d4;
-    font-size: 1.15rem;
-    margin: 0 0 1rem;
-    max-width: 36rem;
+
+  /* "ABOUT ME" with a short red line fading out after it */
+  .label {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    letter-spacing: 0.3em;
   }
+  .label::after {
+    content: "";
+    width: 7rem;
+    height: 2px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .title {
+    font-family: var(--display);
+    font-size: clamp(2.75rem, 6vw, 4.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin: 0 0 2rem;
+    white-space: nowrap;
+  }
+  .accent {
+    background: linear-gradient(180deg, #ff4d5e, #e1001f);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lead {
+    color: #e5e5e5;
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.5;
+    margin: 0 0 1.5rem;
+    max-width: 34rem;
+  }
+  .body {
+    color: var(--muted);
+    font-size: clamp(1.1rem, 1.8vw, 1.3rem);
+    line-height: 1.55;
+    margin: 0 0 2rem;
+    max-width: 34rem;
+  }
+  .hobbies {
+    color: #8a8a8a;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 32rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+  .hobbies a {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 3px;
+    transition: color 0.2s;
+  }
+  .hobbies a:hover {
+    color: var(--accent);
+  }
+
   .skills {
     display: flex;
     flex-direction: column;
-    gap: 1.75rem;
+    gap: 2.25rem;
   }
   h3 {
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     font-weight: 600;
-    letter-spacing: 0.18em;
+    letter-spacing: 0.25em;
     text-transform: uppercase;
     color: var(--muted);
-    margin: 0 0 0.75rem;
+    margin: 0 0 1rem;
   }
   ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem;
     list-style: none;
     margin: 0;
     padding: 0;
   }
   li {
-    padding: 0.4rem 0.95rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1.2rem 0.65rem 1rem;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: var(--surface);
-    font-size: 0.92rem;
+    background: rgba(255, 255, 255, 0.03);
+    font-size: 1.05rem;
+    transition: border-color 0.2s, transform 0.2s;
   }
-  @media (max-width: 800px) {
+  li:hover {
+    border-color: rgba(255, 31, 61, 0.5);
+    transform: translateY(-2px);
+  }
+  li img {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1000px) {
     .grid {
+      width: min(1100px, 100% - 3rem);
       grid-template-columns: 1fr;
-      gap: 2.5rem;
+      gap: 3rem;
+    }
+    .title {
+      white-space: normal;
     }
   }
 </style>

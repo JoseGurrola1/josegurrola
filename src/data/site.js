@@ -8,18 +8,37 @@ export const site = {
   linkedin: "https://www.linkedin.com/in/joseagurrola/",
   // Put your resume PDF in the /public folder with this exact name
   resume: "/resume.pdf",
+  letterboxd: "https://letterboxd.com/repior/",
 };
 
-// TODO: 2–3 sentences about you. Keep it human.
-export const about = [
-  "I'm a Computer Science student who likes building software that solves real problems for real people, like helping Austin residents find food resources.",
-  "I'm looking for a software engineering or data internship where I can ship things, learn fast, and work with a great team.",
-];
+// About section text.
+// lead = the bright first line, body = the softer line under it,
+// hobbies = small text at the end (the word "Letterboxd" becomes a link to site.letterboxd).
+export const about = {
+  lead: "I'm a Computer Science student at UT Austin, minoring in Statistics & Data Science.",
+  body: "I enjoy building things end to end, from system calls in an x86 kernel to full-stack apps on AWS. Right now I co-lead map improvements for ATX Food Hub, and I'm looking for a software engineering internship.",
+  hobbies: "Outside of coding, I enjoy watching movies and TV shows (and keeping track of them on Letterboxd), reading manga and occasionally diving into a good book, and playing 8-ball pool.",
+};
 
-// Group skills so recruiters can scan them in a few seconds.
-// TODO: edit to match what you actually know
+// Skill pills. Each icon is an SVG in public/icons.
 export const skills = {
-  Languages: ["Python", "JavaScript", "Java", "SQL", "HTML/CSS"],
-  "Frameworks & Libraries": ["React", "Flask", "Astro", "Pandas"],
-  Tools: ["Git & GitHub", "PostgreSQL", "Docker", "Vercel", "AWS"],
+  Languages: [
+    { name: "Python", icon: "python" },
+    { name: "Java", icon: "java" },
+    { name: "TypeScript", icon: "typescript" },
+    { name: "C", icon: "c" },
+  ],
+  "Frameworks & Libraries": [
+    { name: "React", icon: "react" },
+    { name: "Next.js", icon: "nextjs" },
+    { name: "Spring Boot", icon: "spring" },
+    { name: "FastAPI", icon: "fastapi" },
+  ],
+  "Tools & Technologies": [
+    { name: "Docker", icon: "docker" },
+    { name: "PostgreSQL", icon: "postgresql" },
+    { name: "AWS", icon: "aws" },
+    { name: "Linux", icon: "linux" },
+    { name: "Git", icon: "git" },
+  ],
 };
