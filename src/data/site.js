@@ -9,6 +9,18 @@ export const site = {
   // Put your resume PDF in the /public folder with this exact name
   resume: "/resume.pdf",
   letterboxd: "https://letterboxd.com/repior/",
+
+  // Search engines and link previews (not shown on the page).
+  // Keep url in sync with `site` in astro.config.mjs.
+  url: "https://josegurrola.vercel.app",
+  // 150-160 characters works best for Google results.
+  description:
+    "Jose Gurrola, Computer Science student at UT Austin. Full-stack projects including ATX Food Relay and FindMyVibe. Seeking software engineering internships.",
+  jobTitle: "Computer Science Student",
+  school: "The University of Texas at Austin",
+  // 1200x630 preview image in /public. Rebuild it with: node scripts/make-og-image.mjs
+  ogImage: "/og-image.png",
+  ogImageAlt: "Jose Gurrola. Computer Science @ UT Austin · Full-stack developer",
 };
 
 // About section text.
