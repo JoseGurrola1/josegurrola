@@ -7,6 +7,7 @@ const icons = {
   mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>',
+  up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg>',
 };
 
@@ -33,9 +34,13 @@ const links = [
       <button class="copy" type="button" data-email={site.email} aria-label="Copy email address">
         <span class="icon copy-icon" set:html={icons.copy} />
         <span class="icon check-icon" set:html={icons.check} />
-        <span class="tip" aria-live="polite">Copy</span>
+        <span class="tip" aria-hidden="true">Copy</span>
       </button>
     </div>
+    <!-- Confirmation line under the pill (space is reserved so nothing jumps) -->
+    <p class="copy-status" role="status" aria-live="polite">
+      <span class="status-icon" set:html={icons.check} /><span class="status-text"></span>
+    </p>
 
     <nav class="links" aria-label="Other ways to reach me">
       {links.map((l) => (
@@ -46,7 +51,10 @@ const links = [
       ))}
     </nav>
   </div>
-  <footer>© {year} {site.name}</footer>
+  <footer>
+    <span>© {year} {site.name}</span>
+    <a class="top" href="#home" aria-label="Back to top" set:html={icons.up} />
+  </footer>
 </section>
 
 <style>
@@ -178,7 +186,7 @@ const links = [
     flex-wrap: wrap;
     justify-content: center;
     gap: 0.5rem 3rem;
-    margin-top: 2.5rem;
+    margin-top: 1rem;
   }
   .links a {
     display: inline-flex;
@@ -211,12 +219,71 @@ const links = [
 
   footer {
     position: absolute;
-    bottom: 1.5rem;
+    bottom: 1.25rem;
     left: 0;
     right: 0;
-    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
     color: var(--dim);
     font-size: 0.9rem;
+  }
+  /* Subtle back-to-top arrow next to the copyright */
+  .top {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 50%;
+    color: var(--muted);
+    transition: color 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .top:hover {
+    color: var(--accent);
+    border-color: rgba(255, 31, 61, 0.4);
+    transform: translateY(-2px);
+  }
+  .top:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  :global(#contact .top svg) {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Copy confirmation */
+  .pill.copied {
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.7), 0 10px 40px rgba(0, 0, 0, 0.35);
+  }
+  .copy-status {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 1.5rem;
+    margin: 0.9rem 0 0;
+    font-size: 0.92rem;
+    color: #4ade80;
+    opacity: 0;
+    translate: 0 -4px;
+    transition: opacity 0.2s, translate 0.2s;
+  }
+  .copy-status.show {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .status-icon {
+    display: inline-flex;
+    width: 16px;
+    height: 16px;
+  }
+  :global(#contact .status-icon svg) {
+    width: 100%;
+    height: 100%;
   }
 
   @media (max-width: 520px) {
@@ -237,6 +304,9 @@ const links = [
   // Copy the email address and show a quick "Copied" confirmation.
   document.querySelectorAll<HTMLButtonElement>("#contact .copy").forEach((btn) => {
     const tip = btn.querySelector(".tip");
+    const pill = btn.closest(".pill");
+    const status = document.querySelector<HTMLElement>("#contact .copy-status");
+    const statusText = status?.querySelector(".status-text");
     let timer: number | undefined;
     btn.addEventListener("click", async () => {
       const email = btn.dataset.email ?? "";
@@ -254,12 +324,18 @@ const links = [
         ta.remove();
       }
       btn.classList.add("copied");
+      pill?.classList.add("copied");
       if (tip) tip.textContent = "Copied!";
+      if (statusText) statusText.textContent = "Email copied to clipboard";
+      status?.classList.add("show");
       clearTimeout(timer);
       timer = window.setTimeout(() => {
         btn.classList.remove("copied");
+        pill?.classList.remove("copied");
         if (tip) tip.textContent = "Copy";
-      }, 2000);
+        status?.classList.remove("show");
+        if (statusText) statusText.textContent = "";
+      }, 2500);
     });
   });
 </script>

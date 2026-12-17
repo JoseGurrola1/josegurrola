@@ -194,7 +194,7 @@ const icons = {
     font-size: clamp(1.5rem, 3vw, 2.1rem);
     letter-spacing: -0.02em;
     line-height: 1.2;
-    color: var(--dim);
+    color: #8c8c8c; /* inactive projects: muted but readable */
     transition: color 0.3s;
   }
   .name:hover {
@@ -257,8 +257,8 @@ const icons = {
   }
   .tech {
     margin: 0 0 0.9rem;
-    font-size: 0.82rem;
-    color: var(--dim);
+    font-size: 0.85rem;
+    color: var(--muted);
     white-space: pre-wrap;
     letter-spacing: 0.02em;
   }
@@ -468,10 +468,10 @@ const icons = {
 
   .controls {
     display: grid;
-    grid-template-columns: 4.5rem 1fr 4.5rem;
+    grid-template-columns: 6rem 1fr 6rem; /* equal sides keep the caption centered */
     align-items: center;
     gap: 1rem;
-    margin-top: 1.4rem;
+    margin-top: 1.1rem;
   }
   .counter,
   .lb-counter {
@@ -494,6 +494,7 @@ const icons = {
     display: flex;
     justify-content: flex-end;
     gap: 0.25rem;
+    margin-right: -0.6rem; /* line the arrow icons up with the screenshot's edge */
   }
   .arrows button,
   .lb-close {
@@ -502,8 +503,8 @@ const icons = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     color: var(--muted);
     transition: color 0.2s, background 0.2s;
@@ -589,7 +590,7 @@ const icons = {
   }
   .lb-controls {
     display: grid;
-    grid-template-columns: 5rem 1fr 5rem;
+    grid-template-columns: 6rem 1fr 6rem;
     align-items: center;
     gap: 1rem;
     width: min(100%, 1100px);
@@ -624,10 +625,6 @@ const icons = {
     .caption,
     .lb-caption {
       font-size: 0.82rem;
-    }
-    .arrows button {
-      width: 44px;
-      height: 44px;
     }
   }
 </style>

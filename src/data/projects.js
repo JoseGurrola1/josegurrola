@@ -13,10 +13,10 @@ export const projects = [
   {
     title: "ATX Food Relay",
     summary:
-      "A food accessibility platform connecting Austin residents with 84 food hubs, 62 partner organizations, and 24 ZIP-code communities.",
+      "A food-access platform connecting Austin residents with 84 food hubs and 62 partner organizations.",
     label: "Software Engineering Course · Team of 5",
     contribution:
-      "I deployed the application on AWS Amplify, built six interactive data visualizations using Recharts, implemented verified language support filtering, and developed a caching proxy for external data integration.",
+      "I deployed it on AWS Amplify, built six Recharts visualizations, and wrote a caching proxy for outside data.",
     tech: ["React", "Recharts", "AWS Amplify", "Postman"],
     live: "https://atxfoodrelay.me/",
     code: "",
@@ -144,10 +144,10 @@ export const projects = [
   {
     title: "FindMyVibe",
     summary:
-      "An AI-powered, Akinator-style game: answer a few playful questions and Puss in Boots guesses a real place nearby, for you or your whole group.",
+      "An AI guessing game: answer a few questions and Puss in Boots finds a real place nearby, solo or with friends.",
     label: "HackTX 2026 · Team of 3",
     contribution:
-      "I deployed the app on AWS EC2 behind Caddy with automatic HTTPS, built the real-time Group Mode with live voting, and added fallbacks and rate limiting so it keeps working during API outages and public traffic.",
+      "I deployed it on AWS EC2, built real-time Group Mode with live voting, and kept it working through API outages.",
     tech: ["Next.js", "FastAPI", "Gemini API", "SerpApi", "AWS EC2"],
     live: "https://findmyvibe.tech/",
     code: "https://github.com/JoseGurrola1/FindMyVibe",
